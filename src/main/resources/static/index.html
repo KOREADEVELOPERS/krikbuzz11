@@ -1,0 +1,897 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krikbuzz Live | Cricket Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --bg: #080f1c;
+            --surface: #101b2c;
+            --surface2: #15243a;
+            --border: #25364c;
+            --green: #13c784;
+            --green-dark: #079966;
+            --white: #f5f8ff;
+            --muted: #91a2b8;
+            --gold: #f5bd45;
+            --red: #ff626c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--white);
+            min-height: 100vh;
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+        }
+
+        .navbar {
+            height: 76px;
+            background: #0c1625;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 6%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 25px;
+            font-weight: 900;
+            letter-spacing: -1px;
+        }
+
+        .logo-icon {
+            background: var(--green);
+            width: 39px;
+            height: 39px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            color: #06170f;
+        }
+
+        .logo span {
+            color: var(--green);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 12px var(--green);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            50% { opacity: .3; }
+        }
+
+        .join-btn {
+            background: var(--green);
+            color: #06170f;
+            padding: 11px 19px;
+            border-radius: 9px;
+            font-weight: 800;
+        }
+
+        .container {
+            max-width: 1450px;
+            padding: 30px 5%;
+            margin: auto;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .match-card {
+            background: linear-gradient(125deg, #123b32, #102b36 55%, #13233b);
+            border: 1px solid #235d4a;
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .match-card:after {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            right: -100px;
+            top: -150px;
+            border-radius: 50%;
+            background: #13c784;
+            opacity: .07;
+        }
+
+        .match-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .match-label {
+            color: #b8d9cc;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .live-badge {
+            background: rgba(255,255,255,.1);
+            color: #65f0b9;
+            border: 1px solid rgba(101,240,185,.25);
+            padding: 7px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .score-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr 1fr;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .team {
+            text-align: center;
+        }
+
+        .team-icon {
+            width: 67px;
+            height: 67px;
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            margin: auto auto 12px;
+            font-size: 28px;
+        }
+
+        .team h3 {
+            font-size: 16px;
+        }
+
+        .team small {
+            display: block;
+            color: #b6cfc6;
+            margin-top: 6px;
+        }
+
+        .main-score {
+            text-align: center;
+        }
+
+        #score {
+            font-size: clamp(40px, 7vw, 65px);
+            font-weight: 900;
+            letter-spacing: -3px;
+            color: white;
+        }
+
+        #info {
+            color: #c0ded2;
+            font-size: 13px;
+            margin-top: 8px;
+            line-height: 1.7;
+        }
+
+        .match-stats {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 27px;
+        }
+
+        .stat {
+            background: rgba(0,0,0,.18);
+            padding: 10px 17px;
+            border-radius: 10px;
+            color: #d4e9df;
+            font-size: 12px;
+        }
+
+        .stat strong {
+            color: white;
+            margin-left: 4px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 22px;
+        }
+
+        .left-column, .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            min-width: 0;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            min-width: 0;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 21px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: var(--green);
+        }
+
+        .card-subtitle {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .prediction-options {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 9px;
+        }
+
+        .prediction-options button {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: 800;
+            height: 53px;
+            transition: .2s;
+        }
+
+        .prediction-options button:hover {
+            background: var(--green);
+            color: #06170f;
+            border-color: var(--green);
+            transform: translateY(-3px);
+        }
+
+        .prediction-note {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 15px;
+        }
+
+        .box {
+            max-height: 300px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #354c65 transparent;
+        }
+
+        #feed > div {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            color: #c3d0df;
+            line-height: 1.7;
+        }
+
+        #feed > div:first-child {
+            background: rgba(19,199,132,.07);
+            border-radius: 9px;
+        }
+
+        #chat > div {
+            padding: 11px;
+            background: var(--surface2);
+            border-radius: 9px;
+            margin-bottom: 9px;
+            font-size: 12px;
+            color: #d4e0ef;
+            overflow-wrap: anywhere;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 9px;
+            margin-top: 13px;
+        }
+
+        input {
+            width: 100%;
+            min-width: 0;
+            background: #0b1523;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 12px 14px;
+            outline: none;
+            color: white;
+            font-size: 12px;
+            transition: .2s;
+        }
+
+        input:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(19,199,132,.1);
+        }
+
+        input::placeholder {
+            color: #71839a;
+        }
+
+        .action-btn {
+            background: var(--green);
+            color: #071b13;
+            border-radius: 9px;
+            padding: 11px 17px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+            transition: .2s;
+        }
+
+        .action-btn:hover, .join-btn:hover {
+            background: #36e5a5;
+        }
+
+        #board {
+            list-style: none;
+            counter-reset: player;
+        }
+
+        #board li {
+            counter-increment: player;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 10px;
+            background: var(--surface2);
+            border-radius: 9px;
+            margin-bottom: 9px;
+            font-size: 12px;
+            color: #dce6f1;
+        }
+
+        #board li:before {
+            content: counter(player);
+            color: var(--gold);
+            font-weight: 900;
+            margin-right: 12px;
+        }
+
+        #board li:first-child {
+            border: 1px solid rgba(245,189,69,.3);
+        }
+
+        #msg {
+            display: block;
+            color: var(--green);
+            font-size: 11px;
+            margin-top: 12px;
+            min-height: 15px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .login-form .action-btn {
+            width: 100%;
+            padding: 13px;
+        }
+
+        #ans {
+            color: #c7d6e7;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .footer {
+            border-top: 1px solid var(--border);
+            text-align: center;
+            padding: 25px;
+            margin-top: 45px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .footer strong {
+            color: var(--green);
+        }
+
+        @media(max-width: 850px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .navbar {
+                padding: 0 17px;
+                height: 65px;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            .nav-right {
+                gap: 10px;
+            }
+
+            .container {
+                padding: 22px 14px;
+            }
+
+            .page-heading h1 {
+                font-size: 22px;
+            }
+
+            .match-card {
+                padding: 19px 12px;
+            }
+
+            .score-layout {
+                grid-template-columns: .8fr 1.4fr .8fr;
+                gap: 5px;
+            }
+
+            .team-icon {
+                width: 49px;
+                height: 49px;
+                font-size: 20px;
+            }
+
+            .team h3 {
+                font-size: 12px;
+            }
+
+            .team small {
+                font-size: 10px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .prediction-options {
+                gap: 5px;
+            }
+
+            .prediction-options button {
+                height: 43px;
+                font-size: 13px;
+            }
+
+            .form-row {
+                gap: 6px;
+            }
+
+            .action-btn {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">
+        <div class="logo-icon"><i class="fa-solid fa-baseball-bat-ball"></i></div>
+        Krik<span>buzz</span>
+    </div>
+
+    <div class="nav-right">
+        <div class="live-indicator">
+            <span class="live-dot"></span> LIVE MATCH
+        </div>
+        <button class="join-btn" onclick="document.getElementById('n').focus()">
+            <i class="fa-solid fa-user-plus"></i> Join
+        </button>
+    </div>
+</nav>
+
+<main class="container">
+
+    <div class="page-heading">
+        <h1>Cricket Dashboard</h1>
+        <p>Stay updated. Predict every ball. Compete with fans.</p>
+    </div>
+
+    <section class="match-card">
+
+        <div class="match-top">
+            <div class="match-label">
+                <i class="fa-solid fa-trophy"></i> Live Cricket Center
+            </div>
+            <div class="live-badge">
+                <span class="live-dot" style="display:inline-block;margin-right:5px"></span>
+                LIVE NOW
+            </div>
+        </div>
+
+        <div class="score-layout">
+
+            <div class="team">
+                <div class="team-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3>TEAM A</h3>
+                <small>Home Team</small>
+            </div>
+
+            <div class="main-score">
+                <div id="score">0/0</div>
+                <div id="info">Connecting to live match...</div>
+            </div>
+
+            <div class="team">
+                <div class="team-icon">
+                    <i class="fa-solid fa-shield"></i>
+                </div>
+                <h3>TEAM B</h3>
+                <small>Away Team</small>
+            </div>
+
+        </div>
+
+        <div class="match-stats">
+            <div class="stat"><i class="fa-solid fa-chart-line"></i> Live <strong>Score</strong></div>
+            <div class="stat"><i class="fa-solid fa-bolt"></i> Real-time <strong>Updates</strong></div>
+            <div class="stat"><i class="fa-solid fa-users"></i> Fan <strong>Community</strong></div>
+        </div>
+
+    </section>
+
+    <div class="dashboard-grid">
+
+        <div class="left-column">
+
+            <!-- Predictions -->
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-bullseye"></i>
+                        Predict the Next Ball
+                    </div>
+                    <span class="card-subtitle">MAKE YOUR PICK</span>
+                </div>
+
+                <div class="prediction-options" id="picks"></div>
+
+                <p class="prediction-note">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Select your prediction for the next delivery.
+                </p>
+            </section>
+
+            <!-- Commentary -->
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-tower-broadcast"></i>
+                        Ball-by-Ball Commentary
+                    </div>
+                    <span class="live-indicator">
+                        <span class="live-dot"></span> LIVE
+                    </span>
+                </div>
+
+                <div class="box" id="feed">
+                    <p class="card-subtitle">Waiting for match updates...</p>
+                </div>
+            </section>
+
+            <!-- Chat -->
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-comments"></i>
+                        Fan Community Chat
+                    </div>
+                    <span class="card-subtitle">LIVE DISCUSSION</span>
+                </div>
+
+                <div class="box" id="chat">
+                    <p class="card-subtitle">Loading conversations...</p>
+                </div>
+
+                <div class="form-row">
+                    <input id="c" placeholder="Share your thoughts...">
+                    <button class="action-btn" onclick="say()">
+                        <i class="fa-solid fa-paper-plane"></i> Send
+                    </button>
+                </div>
+            </section>
+
+        </div>
+
+        <div class="right-column">
+
+            <!-- Login -->
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-user-circle"></i>
+                        Join Krikbuzz
+                    </div>
+                </div>
+
+                <div class="login-form">
+                    <input id="n" placeholder="Enter your username">
+                    <input id="p" type="password" placeholder="Enter your password">
+
+                    <button class="action-btn" onclick="login()">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        Login / Join Now
+                    </button>
+                </div>
+
+                <span id="msg" role="status"></span>
+            </section>
+
+            <!-- Leaderboard -->
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-ranking-star"></i>
+                        Leaderboard
+                    </div>
+                    <span class="card-subtitle">TOP FANS</span>
+                </div>
+
+                <ol id="board">
+                    <li>Loading players...</li>
+                </ol>
+            </section>
+
+            <!-- Ask match -->
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-robot"></i>
+                        Ask the Match
+                    </div>
+                </div>
+
+                <p class="card-subtitle" style="margin-bottom:14px">
+                    Ask anything about the ongoing match.
+                </p>
+
+                <div class="form-row">
+                    <input id="q" placeholder="How many wickets fell?">
+                    <button class="action-btn" onclick="ask()">
+                        Ask <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <p id="ans"></p>
+            </section>
+
+        </div>
+    </div>
+
+</main>
+
+<footer class="footer">
+    <p>© 2026 <strong>Krikbuzz Live</strong> — Built for Cricket Fans.</p>
+    <p style="margin-top:7px">Every Ball. Every Moment. Every Fan.</p>
+</footer>
+
+<script>
+    const $=id=>document.getElementById(id), balls=new Map();
+    let token='', last=0;
+
+    function el(parent,tag,text){
+      const e=document.createElement(tag);
+      e.textContent=text;
+      parent.append(e);
+      return e
+    }
+
+    async function api(path,body){
+      const r=await fetch('/api/'+path,body&&{
+        method:'POST',
+        headers:{
+          'Content-Type':'application/json',
+          'X-Token':token
+        },
+        body:JSON.stringify(body)
+      });
+
+      const t=await r.text(), d=t?JSON.parse(t):null;
+
+      if(!r.ok){
+        $('msg').textContent=d?.message||d?.error||'Failed';
+        throw Error()
+      }
+
+      $('msg').textContent='';
+      return d
+    }
+
+    function draw(){
+      const list=[...balls.values()]
+        .sort((a,b)=>b.seq-a.seq)
+        .slice(0,60), s=list[0];
+
+      if(!s)return;
+
+      $('score').textContent=s.runs+'/'+s.wkts;
+
+      $('info').textContent=
+        `Match ${s.game}, innings ${s.inn}, ${Math.floor(s.balls/6)}.${s.balls%6} overs`
+        +(s.target?`, target ${s.target}`:'');
+
+      $('feed').replaceChildren();
+
+      list.forEach(b=>
+        el($('feed'),'div',
+          `${Math.floor((b.balls-1)/6)}.${(b.balls-1)%6+1}  [${b.outcome}] ${b.text}`
+        )
+      );
+    }
+
+    function connect(){
+      const ws=new WebSocket(
+        location.origin.replace('http','ws')+'/ws?after='+last
+      );
+
+      ws.onmessage=e=>{
+        const m=JSON.parse(e.data);
+
+        if(m.type==='chat') return addChat(m.data);
+
+        balls.set(m.data.seq,m.data);
+        last=Math.max(last,m.data.seq);
+
+        if(balls.size>300)
+          balls.delete(balls.keys().next().value);
+
+        draw()
+      };
+
+      ws.onclose=()=>{
+        $('info').textContent='Reconnecting...';
+        setTimeout(connect,1000)
+      }
+    }
+
+    function addChat(c){
+      el($('chat'),'div',c.name+': '+c.msg);
+      $('chat').scrollTop=1e9
+    }
+
+    async function login(){
+      token=(await api('auth',{
+        name:$('n').value,
+        password:$('p').value
+      })).token;
+
+      $('msg').textContent='Joined successfully!';
+    }
+
+    async function say(){
+      if(!$('c').value.trim())return;
+      await api('chat',{msg:$('c').value});
+      $('c').value=''
+    }
+
+    async function ask(){
+      if(!$('q').value.trim())return;
+
+      $('ans').textContent='Thinking...';
+
+      try{
+        $('ans').textContent=(await api('ask',{
+          q:$('q').value
+        })).answer
+      }catch{
+        $('ans').textContent=''
+      }
+    }
+
+    async function board(){
+      try{
+        const l=await api('leaderboard');
+        $('board').replaceChildren();
+        l.forEach(r=>el($('board'),'li',r.name+': '+r.points))
+      }catch{}
+    }
+
+    ['0','1','2','3','4','6','W'].forEach(o=>{
+      const b=el($('picks'),'button',o);
+      b.onclick=async()=>{
+        await api('predictions',{pick:o});
+        $('msg').textContent='Picked '+o;
+      }
+    });
+
+    api('chat').then(l=>l.forEach(addChat)).catch(()=>{});
+    connect();
+    setInterval(board,5000);
+</script>
+
+</body>
+</html>
